@@ -1,43 +1,79 @@
-export default function ProductCard({ product, onAdd, lang }) {
+import { useState } from 'react';
+
+export default function ProductCard({
+  product,
+  onAdd,
+  onQuickView,
+  isWished,
+  onToggleWish,
+  lang
+}) {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const L = (en, so) => (lang === 'en' ? en : so);
+
   const discount =
     product.old_price > product.price
       ? Math.round((1 - product.price / product.old_price) * 100)
       : 0;
 
+  function handleMove(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -y * 12, ry: x * 14 });
+  }
+
+  function handleLeave() {
+    setTilt({ rx: 0, ry: 0 });
+  }
+
   return (
-    <article className="card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: 12, color: 'var(--muted)', textTransform: 'uppercase' }}>
-          {product.category_slug}
-        </span>
-        {discount > 0 && (
-          <span
-            style={{
-              background: 'var(--brand-red)',
-              color: '#fff',
-              fontSize: 11,
-              fontWeight: 800,
-              padding: '3px 8px',
-              borderRadius: 999
+    <div className="card-3d-wrap" onMouseMove={handleMove} onMouseLeave={handleLeave}>
+      <article
+        className="card-3d"
+        style={{
+          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`
+        }}
+      >
+        <div className="card-pic" onClick={() => onQuickView(product)}>
+          {discount > 0 && <span className="card-badge">-{discount}% OFF</span>}
+          <button
+            className="wish-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleWish(product.id);
             }}
+            aria-label="Toggle wishlist"
           >
-            -{discount}%
-          </span>
-        )}
-      </div>
+            {isWished ? '❤️' : '🤍'}
+          </button>
+          <img
+            src={product.image_url}
+            alt={product.name}
+            loading="lazy"
+          />
+        </div>
 
-      <h3 style={{ fontSize: 17 }}>{product.name}</h3>
-      <small style={{ color: 'var(--muted)' }}>{product.specs}</small>
+        <div className="card-meta">
+          <span>{product.brand || product.category_slug}</span>
+          <span>⭐ {product.rating || '4.8'} ({product.reviews || 50})</span>
+        </div>
 
-      <div className="card-footer">
-        <span className="card-price">
-          ${product.price}
-          {product.old_price > 0 && <s>${product.old_price}</s>}
-        </span>
-        <button className="btn-primary" style={{ padding: '8px 14px' }} onClick={() => onAdd(product)}>
-          {lang === 'en' ? '+ Add' : '+ Ku dar'}
-        </button>
-      </div>
-    </article>
+        <h3 className="card-title" onClick={() => onQuickView(product)}>
+          {product.name}
+        </h3>
+        <p className="card-specs">{product.specs}</p>
+
+        <div className="card-bottom">
+          <div>
+            <span className="price-now">${product.price}</span>
+            {product.old_price > 0 && <span className="price-old">${product.old_price}</span>}
+          </div>
+          <button className="add-btn" onClick={() => onAdd(product)}>
+            {L('+ Add', '+ Ku dar')}
+          </button>
+        </div>
+      </article>
+    </div>
   );
 }
