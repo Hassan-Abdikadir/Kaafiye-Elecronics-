@@ -20,6 +20,7 @@ export default function Admin({
   const [authed, setAuthed] = useState(() => sessionStorage.getItem('kaafiye_admin') === '1');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
   const [loginErr, setLoginErr] = useState('');
   const [tab, setTab] = useState('products');
 
@@ -137,44 +138,100 @@ export default function Admin({
   if (!authed) {
     return (
       <div className="page-enter">
-        <section className="w sec" style={{ maxWidth: 460 }}>
-          <div className="admin-login-3d">
-            <img
-              src="/kaafiye-logo.jpg"
-              alt="Kaafiye Admin"
-              style={{ width: 90, margin: '0 auto 16px', borderRadius: 18 }}
-            />
-            <h1 style={{ textAlign: 'center', fontSize: 28, fontWeight: 900, marginBottom: 6 }}>
-              Kaafiye <span className="gt">Admin</span>
-            </h1>
-            <p style={{ textAlign: 'center', color: 'var(--mut)', fontSize: 14, marginBottom: 22 }}>
-              {L('Sign in to manage products, pricing & orders.', 'Soo gal si aad u maamusho alaabta iyo dalabaadka.')}
-            </p>
+        <section className="w sec" style={{ maxWidth: 940 }}>
+          <div className="admin-portal-3d">
+            {/* Left 3D Brand Showcase */}
+            <div className="admin-portal-left">
+              <div className="ph-grid-bg" aria-hidden="true" />
+              <div className="admin-logo-aura">
+                <img src="/kaafiye-logo.jpg" alt="Kaafiye Electronics Logo" />
+              </div>
+              <div className="hero-kicker" style={{ marginBottom: 12 }}>
+                <span className="ph-pulse-dot" />
+                <span>{L('Restricted Executive Access', 'Gelitaan Maamul oo Gaar ah')}</span>
+              </div>
+              <h2>
+                Kaafiye <span className="gt">Command Center</span>
+              </h2>
+              <p style={{ opacity: 0.78, fontSize: 14.5, lineHeight: 1.6, marginBottom: 20 }}>
+                {L(
+                  'Manage live product inventory, update pricing, and track or dispatch customer orders in real time.',
+                  'Maamul alaabta dukaanka, cusboonaysii qiimaha, oo la soco dalabaadka macaamiisha si toos ah.'
+                )}
+              </p>
+              <div className="ph-pills">
+                <span className="ph-pill">🛡️ {L('Protected Portal', 'Ammaan Sare')}</span>
+                <span className="ph-pill">📦 {L('Live Inventory', 'Alaab Toos ah')}</span>
+                <span className="ph-pill">⚡ {L('Instant Sync', 'Isbeddel Degdeg ah')}</span>
+              </div>
+            </div>
 
-            <form onSubmit={handleLogin} style={{ display: 'grid', gap: 12 }}>
-              <input
-                type="email"
-                required
-                placeholder="Email (kaafiye@gmail.com)"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <input
-                type="password"
-                required
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              {loginErr && (
-                <div style={{ color: 'var(--r)', fontSize: 13, fontWeight: 800, textAlign: 'center' }}>
-                  {loginErr}
+            {/* Right Glassmorphic Login Form */}
+            <div className="admin-portal-right">
+              <div className="admin-form-head">
+                <img src="/kaafiye-logo.jpg" alt="Kaafiye" className="admin-mini-logo" />
+                <div>
+                  <h1 style={{ fontSize: 24, fontWeight: 900, lineHeight: 1.1 }}>
+                    {L('Admin Sign In', 'Soo Gal Maamulka')}
+                  </h1>
+                  <small style={{ color: 'var(--mut)', fontWeight: 600 }}>
+                    {L('Kaafiye Electronics Portal', 'Xarunta Maamulka Kaafiye')}
+                  </small>
                 </div>
-              )}
-              <button className="btn" type="submit" style={{ width: '100%', marginTop: 4 }}>
-                {L('Unlock Dashboard →', 'Fur Dashboard-ka →')}
-              </button>
-            </form>
+              </div>
+
+              <form onSubmit={handleLogin} style={{ display: 'grid', gap: 14 }}>
+                <div className="input-3d-wrap">
+                  <span className="input-3d-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    placeholder={L('Admin Email', 'Email-ka Maamulka')}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+
+                <div className="input-3d-wrap">
+                  <span className="input-3d-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                  </span>
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    required
+                    placeholder={L('Password', 'Furaha Sirta')}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="pass-eye-btn"
+                    onClick={() => setShowPass((s) => !s)}
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPass ? '🙈' : '👁️'}
+                  </button>
+                </div>
+
+                {loginErr && (
+                  <div className="admin-err-box">
+                    ⚠️ {loginErr}
+                  </div>
+                )}
+
+                <button className="btn" type="submit" style={{ width: '100%', padding: '14px 20px', marginTop: 4 }}>
+                  {L('Unlock Command Center →', 'Fur Maamulka →')}
+                </button>
+              </form>
+            </div>
           </div>
         </section>
       </div>

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { NAV_ITEMS } from '../data/products.js';
 
 export default function Navbar({
@@ -8,10 +7,8 @@ export default function Navbar({
   toggleLang,
   theme,
   toggleTheme,
-  cartCount,
-  wishlistCount
+  cartCount
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const L = (en, so) => (lang === 'en' ? en : so);
 
   const marqueeItems = [
@@ -20,11 +17,6 @@ export default function Navbar({
     L('🚚 Same-Day Express Delivery Available', '🚚 Keenis Degdeg ah isla Maalintaas'),
     L('🎁 Use Code KAAFIYE10 for Extra 10% OFF at Checkout', '🎁 Isticmaal Koodhka KAAFIYE10 si aad u hesho 10% OFF')
   ];
-
-  function handleNav(id) {
-    setPage(id);
-    setMenuOpen(false);
-  }
 
   return (
     <>
@@ -38,7 +30,7 @@ export default function Navbar({
 
       <div className="nav-wrap">
         <header className="nav-pill">
-          <button className="brand-btn" onClick={() => handleNav('home')}>
+          <button className="brand-btn" onClick={() => setPage('home')}>
             <img className="brand-logo" src="/kaafiye-logo.jpg" alt="Kaafiye Electronics" />
             <div>
               <div className="brand-title">
@@ -48,12 +40,12 @@ export default function Navbar({
             </div>
           </button>
 
-          <nav className={`nav-menu ${menuOpen ? 'open' : ''}`} aria-label="Main Navigation">
+          <nav className="nav-menu" aria-label="Main Navigation">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 className={`nav-link ${page === item.id ? 'on' : ''}`}
-                onClick={() => handleNav(item.id)}
+                onClick={() => setPage(item.id)}
               >
                 {lang === 'en' ? item.en : item.so}
               </button>
@@ -95,26 +87,25 @@ export default function Navbar({
               )}
             </button>
 
-            {/* Wishlist */}
+            {/* Admin Login Button */}
             <button
-              className={`action-btn-3d ${wishlistCount > 0 ? 'has-wish' : ''}`}
-              onClick={() => {
-                setPage('shop', { onlyWished: wishlistCount > 0 });
-                setMenuOpen(false);
-              }}
-              data-tip={L('Saved Items', 'Alaabta La Jeclaaday')}
-              aria-label="Wishlist"
+              className={`action-btn-3d admin-btn-3d ${page === 'admin' ? 'active-admin' : ''}`}
+              onClick={() => setPage('admin')}
+              data-tip={L('Admin Login', 'Galitaanka Maamulka')}
+              aria-label="Admin Login"
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill={wishlistCount > 0 ? '#e10600' : 'none'} stroke={wishlistCount > 0 ? '#e10600' : 'currentColor'} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <circle cx="12" cy="10" r="2.5" />
+                <path d="M8.5 16.5a4.5 4.5 0 0 1 7 0" />
               </svg>
-              {wishlistCount > 0 && <span className="action-badge">{wishlistCount}</span>}
+              <span className="action-label">{L('Admin', 'Maamul')}</span>
             </button>
 
             {/* Cart CTA */}
             <button
               className="cart-btn-3d"
-              onClick={() => handleNav('cart')}
+              onClick={() => setPage('cart')}
               data-tip={L('Open Cart', 'Fur Dambiisha')}
               aria-label="Shopping Cart"
             >
@@ -125,26 +116,6 @@ export default function Navbar({
               </svg>
               <span className="cart-label">{L('Cart', 'Dambiil')}</span>
               <span className="cart-count-pill">{cartCount}</span>
-            </button>
-
-            {/* Mobile Menu Toggle */}
-            <button
-              className="action-btn-3d burger-btn"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label="Menu"
-            >
-              {menuOpen ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-              )}
             </button>
           </div>
         </header>
