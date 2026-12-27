@@ -1,26 +1,26 @@
 import { useState } from 'react';
-import { submitContact } from '../services/api.js';
+import { BUSINESS_PHONE, submitContact, WHATSAPP_NUMBER } from '../services/api.js';
 import PageHero3D from '../components/PageHero3D.jsx';
 
 const BRANCHES = {
   Mogadishu: {
     address: 'Maka Al-Mukarama Rd, Hodan District, Mogadishu',
-    phone: '+252 61 500 1001',
+    phone: BUSINESS_PHONE,
     hours: 'Sat – Thu: 8:00 AM – 9:00 PM'
   },
   Hargeisa: {
     address: 'Independence Ave, Jigjiga Yar, Hargeisa',
-    phone: '+252 63 400 2002',
+    phone: BUSINESS_PHONE,
     hours: 'Sat – Thu: 8:00 AM – 9:00 PM'
   },
   Bosaso: {
     address: 'Port Main Road, Central Bosaso',
-    phone: '+252 90 700 3003',
+    phone: BUSINESS_PHONE,
     hours: 'Sat – Thu: 8:00 AM – 8:30 PM'
   },
   Garowe: {
     address: '1st August Street, Garowe',
-    phone: '+252 90 700 4004',
+    phone: BUSINESS_PHONE,
     hours: 'Sat – Thu: 8:00 AM – 8:30 PM'
   }
 };
@@ -78,7 +78,7 @@ export default function Contact({ lang, onNotify }) {
           'Need a quote for laptops, phones, or a custom solar setup? Our specialists respond fast.',
           'Ma u baahan tahay qiimeyn laptops, telefoono, ama nidaamka solar-ka? Nala soo xiriir wakhti kasta.'
         )}
-        badges={[L('📞 +252 61 500 1001', '📞 +252 61 500 1001'), L('💬 WhatsApp Ready', '💬 WhatsApp Diyaar'), L('📍 4 Major Cities', '📍 4 Magaalo')]}
+        badges={[`📞 ${BUSINESS_PHONE}`, L('💬 WhatsApp Ready', '💬 WhatsApp Diyaar'), L('📍 4 Major Cities', '📍 4 Magaalo')]}
         image="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80"
         floatingTop="⚡ Fast Reply"
         floatingBottom="💬 24/7 Support"
@@ -110,8 +110,16 @@ export default function Contact({ lang, onNotify }) {
               <p style={{ fontWeight: 700, marginTop: 4 }}>{branch.address}</p>
             </div>
             <div className="pillar-3d" style={{ padding: 18 }}>
-              <small style={{ color: 'var(--r)', fontWeight: 800 }}>{L('DIRECT PHONE', 'TELEFOONKA')}</small>
+              <small style={{ color: 'var(--r)', fontWeight: 800 }}>{L('DIRECT PHONE & WHATSAPP', 'TELEFOON & WHATSAPP')}</small>
               <p style={{ fontWeight: 700, marginTop: 4 }}>{branch.phone}</p>
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: '#16a34a', fontWeight: 800, fontSize: 13, display: 'inline-block', marginTop: 4 }}
+              >
+                💬 {L('Chat on WhatsApp →', 'WhatsApp Kala Hadal →')}
+              </a>
             </div>
             <div className="pillar-3d" style={{ padding: 18 }}>
               <small style={{ color: 'var(--r)', fontWeight: 800 }}>{L('OPENING HOURS', 'SAACADAHA')}</small>

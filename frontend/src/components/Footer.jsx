@@ -1,3 +1,5 @@
+import { BUSINESS_PHONE, WHATSAPP_NUMBER } from '../services/api.js';
+
 export default function Footer({ lang, setPage, onNotify }) {
   const L = (en, so) => (lang === 'en' ? en : so);
 
@@ -83,7 +85,12 @@ export default function Footer({ lang, setPage, onNotify }) {
         }}
       >
         <span>© {new Date().getFullYear()} Kaafiye Electronics. All rights reserved.</span>
-        <span>Mogadishu · Hargeisa · Bosaso · Garowe</span>
+        <span>
+          📞 <a href={`tel:${BUSINESS_PHONE.replace(/\s+/g, '')}`}>{BUSINESS_PHONE}</a> ·{' '}
+          <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" style={{ color: '#22c55e', fontWeight: 700 }}>
+            💬 WhatsApp
+          </a>
+        </span>
       </div>
     </footer>
   );

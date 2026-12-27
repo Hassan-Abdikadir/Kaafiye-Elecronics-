@@ -1,6 +1,7 @@
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
-export const WHATSAPP_NUMBER = '252615001001';
+export const WHATSAPP_NUMBER = '252634341054';
+export const BUSINESS_PHONE = '+252 63 434 1054';
 
 export function buildWhatsAppOrderUrl({ items, total, customer = {}, promoApplied = false }) {
   const lines = [
