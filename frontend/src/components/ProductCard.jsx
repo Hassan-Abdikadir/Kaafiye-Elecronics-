@@ -53,6 +53,7 @@ export default function ProductCard({
             src={product.image_url}
             alt={product.name}
             loading="lazy"
+            decoding="async"
           />
         </div>
 

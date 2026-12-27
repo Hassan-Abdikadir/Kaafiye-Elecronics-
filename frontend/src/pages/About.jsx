@@ -97,7 +97,7 @@ export default function About({ lang, setPage }) {
             </button>
           </div>
 
-          <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div className="timeline-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16 }}>
             {pillars.map((item, i) => (
               <div key={i} className="pillar-3d" style={{ padding: 20 }}>
                 <div className="pillar-icon">{item.icon}</div>

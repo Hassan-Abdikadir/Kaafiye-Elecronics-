@@ -79,7 +79,7 @@ export default function PageHero3D({
             }}
           >
             <div className="ph-card-img-wrap">
-              <img src={image} alt={cardTitle || title} />
+              <img src={image} alt={cardTitle || title} decoding="async" />
               {accentTag && <span className="ph-accent-tag">{accentTag}</span>}
             </div>
             {(cardTitle || cardSubtitle) && (

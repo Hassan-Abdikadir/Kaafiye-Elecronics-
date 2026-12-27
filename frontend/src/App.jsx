@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import IntroSplash from './components/IntroSplash.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
-import QuickViewModal from './components/QuickViewModal.jsx';
-import CompareModal from './components/CompareModal.jsx';
 import Home from './pages/Home.jsx';
-import Shop from './pages/Shop.jsx';
-import About from './pages/About.jsx';
-import Contact from './pages/Contact.jsx';
-import Cart from './pages/Cart.jsx';
 import { SAMPLE_PRODUCTS } from './data/products.js';
 import { fetchProducts } from './services/api.js';
+
+const Shop = lazy(() => import('./pages/Shop.jsx'));
+const About = lazy(() => import('./pages/About.jsx'));
+const Contact = lazy(() => import('./pages/Contact.jsx'));
+const Cart = lazy(() => import('./pages/Cart.jsx'));
+const QuickViewModal = lazy(() => import('./components/QuickViewModal.jsx'));
+const CompareModal = lazy(() => import('./components/CompareModal.jsx'));
 
 const CATEGORY_PAGES = new Set(['mobiles', 'laptops', 'home-tv', 'solar']);
 
@@ -140,76 +141,80 @@ export default function App() {
       />
 
       <main>
-        {page === 'home' && (
-          <Home
-            lang={lang}
-            products={products}
-            onAdd={addToCart}
-            onQuickView={setQuickProduct}
-            wishlist={wishlist}
-            onToggleWish={toggleWish}
-            setPage={(target) => navigate(target)}
-          />
-        )}
-        {page === 'shop' && (
-          <Shop
-            lang={lang}
-            products={products}
-            initialOnlyWished={onlyWishedNav}
-            onAdd={addToCart}
-            onQuickView={setQuickProduct}
-            wishlist={wishlist}
-            onToggleWish={toggleWish}
-            compareIds={compareIds}
-            onToggleCompare={toggleCompare}
-          />
-        )}
-        {CATEGORY_PAGES.has(page) && (
-          <Shop
-            lang={lang}
-            products={products}
-            initialCategory={page}
-            onAdd={addToCart}
-            onQuickView={setQuickProduct}
-            wishlist={wishlist}
-            onToggleWish={toggleWish}
-            compareIds={compareIds}
-            onToggleCompare={toggleCompare}
-          />
-        )}
-        {page === 'about' && <About lang={lang} setPage={(target) => navigate(target)} />}
-        {page === 'contact' && <Contact lang={lang} onNotify={notify} />}
-        {page === 'cart' && (
-          <Cart
-            lang={lang}
-            cart={cart}
-            products={products}
-            onAdd={addToCart}
-            onUpdateQty={updateQty}
-            onClear={() => setCart({})}
-            onNotify={notify}
-            setPage={(target) => navigate(target)}
-          />
-        )}
+        <Suspense fallback={<div className="w sec" style={{ textAlign: 'center' }}>Loading...</div>}>
+          {page === 'home' && (
+            <Home
+              lang={lang}
+              products={products}
+              onAdd={addToCart}
+              onQuickView={setQuickProduct}
+              wishlist={wishlist}
+              onToggleWish={toggleWish}
+              setPage={(target) => navigate(target)}
+            />
+          )}
+          {page === 'shop' && (
+            <Shop
+              lang={lang}
+              products={products}
+              initialOnlyWished={onlyWishedNav}
+              onAdd={addToCart}
+              onQuickView={setQuickProduct}
+              wishlist={wishlist}
+              onToggleWish={toggleWish}
+              compareIds={compareIds}
+              onToggleCompare={toggleCompare}
+            />
+          )}
+          {CATEGORY_PAGES.has(page) && (
+            <Shop
+              lang={lang}
+              products={products}
+              initialCategory={page}
+              onAdd={addToCart}
+              onQuickView={setQuickProduct}
+              wishlist={wishlist}
+              onToggleWish={toggleWish}
+              compareIds={compareIds}
+              onToggleCompare={toggleCompare}
+            />
+          )}
+          {page === 'about' && <About lang={lang} setPage={(target) => navigate(target)} />}
+          {page === 'contact' && <Contact lang={lang} onNotify={notify} />}
+          {page === 'cart' && (
+            <Cart
+              lang={lang}
+              cart={cart}
+              products={products}
+              onAdd={addToCart}
+              onUpdateQty={updateQty}
+              onClear={() => setCart({})}
+              onNotify={notify}
+              setPage={(target) => navigate(target)}
+            />
+          )}
+        </Suspense>
       </main>
 
       <Footer lang={lang} setPage={(target) => navigate(target)} onNotify={notify} />
 
-      <QuickViewModal
-        product={quickProduct}
-        onClose={() => setQuickProduct(null)}
-        onAdd={addToCart}
-        lang={lang}
-      />
-
-      {showCompare && (
-        <CompareModal
-          items={compareItems}
-          onClose={() => setShowCompare(false)}
+      <Suspense fallback={null}>
+        <QuickViewModal
+          product={quickProduct}
+          onClose={() => setQuickProduct(null)}
           onAdd={addToCart}
           lang={lang}
         />
-      )}
+
+        {showCompare && (
+          <CompareModal
+            items={compareItems}
+            onClose={() => setShowCompare(false)}
+            onAdd={addToCart}
+            lang={lang}
+          />
+        )}
+      </Suspense>
 
       {compareIds.length > 0 && (
         <div className="compare-dock">
