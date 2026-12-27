@@ -98,7 +98,10 @@ export default function Navbar({
             {/* Wishlist */}
             <button
               className={`action-btn-3d ${wishlistCount > 0 ? 'has-wish' : ''}`}
-              onClick={() => handleNav('shop')}
+              onClick={() => {
+                setPage('shop', { onlyWished: wishlistCount > 0 });
+                setMenuOpen(false);
+              }}
               data-tip={L('Saved Items', 'Alaabta La Jeclaaday')}
               aria-label="Wishlist"
             >

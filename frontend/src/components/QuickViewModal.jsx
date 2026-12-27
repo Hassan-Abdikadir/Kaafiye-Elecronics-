@@ -1,4 +1,18 @@
+import { useEffect, useState } from 'react';
+
 export default function QuickViewModal({ product, onClose, onAdd, lang }) {
+  const [qty, setQty] = useState(1);
+
+  useEffect(() => {
+    setQty(1);
+    if (!product) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [product, onClose]);
+
   if (!product) return null;
   const L = (en, so) => (lang === 'en' ? en : so);
 
@@ -48,18 +62,25 @@ export default function QuickViewModal({ product, onClose, onAdd, lang }) {
               <span>🛡️ {lang === 'en' ? (product.warranty_en || '1-Year Warranty') : (product.warranty_so || 'Damaanad 1 Sano')}</span>
             </div>
 
-            <div style={{ marginBottom: 22 }}>
-              <span className="price-now" style={{ fontSize: 32 }}>${product.price}</span>
+            <div style={{ marginBottom: 18 }}>
+              <span className="price-now" style={{ fontSize: 32 }}>${product.price * qty}</span>
               {product.old_price > 0 && (
-                <span className="price-old" style={{ fontSize: 16 }}>${product.old_price}</span>
+                <span className="price-old" style={{ fontSize: 16 }}>${product.old_price * qty}</span>
               )}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
+              <span style={{ fontWeight: 700, fontSize: 14 }}>{L('Quantity:', 'Tirada:')}</span>
+              <button className="icon-pill" onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
+              <strong style={{ minWidth: 24, textAlign: 'center' }}>{qty}</strong>
+              <button className="icon-pill" onClick={() => setQty((q) => q + 1)}>+</button>
             </div>
 
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <button
                 className="btn"
                 onClick={() => {
-                  onAdd(product);
+                  onAdd(product, qty);
                   onClose();
                 }}
               >

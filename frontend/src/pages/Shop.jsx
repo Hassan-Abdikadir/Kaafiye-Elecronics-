@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ProductCard from '../components/ProductCard.jsx';
 import PageHero3D from '../components/PageHero3D.jsx';
 
@@ -6,6 +6,7 @@ export default function Shop({
   lang,
   products,
   initialCategory = 'all',
+  initialOnlyWished = false,
   onAdd,
   onQuickView,
   wishlist,
@@ -17,7 +18,15 @@ export default function Shop({
   const [category, setCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState('featured');
   const [maxPrice, setMaxPrice] = useState(1300);
-  const [onlyWished, setOnlyWished] = useState(false);
+  const [onlyWished, setOnlyWished] = useState(initialOnlyWished);
+
+  useEffect(() => {
+    setCategory(initialCategory);
+  }, [initialCategory]);
+
+  useEffect(() => {
+    setOnlyWished(initialOnlyWished);
+  }, [initialOnlyWished]);
 
   // Interactive Solar Calculator state
   const [bulbs, setBulbs] = useState(6);
@@ -28,6 +37,8 @@ export default function Shop({
   const activeCategory = initialCategory !== 'all' ? initialCategory : category;
 
   const estimatedWatts = bulbs * 12 + fans * 45 + (hasFridge ? 180 : 0);
+  const recommendedSolarId = estimatedWatts > 200 ? 9 : 10;
+  const recommendedProduct = products.find((p) => p.id === recommendedSolarId);
   const recommendedSolar = estimatedWatts > 200 ? 'Home Solar Kit 3kW ($560)' : 'Solar Panel 200W ($95)';
 
   let filtered = products.filter((p) => {
@@ -222,7 +233,16 @@ export default function Shop({
                 <div style={{ fontSize: 14, opacity: 0.92, marginBottom: 12 }}>
                   {L('Recommended System:', 'Nidaamka Ku Habboon:')}
                 </div>
-                <strong style={{ fontSize: 18 }}>{recommendedSolar}</strong>
+                <strong style={{ fontSize: 18, display: 'block', marginBottom: 14 }}>{recommendedSolar}</strong>
+                {recommendedProduct && (
+                  <button
+                    className="btn dark"
+                    style={{ width: '100%' }}
+                    onClick={() => onAdd(recommendedProduct)}
+                  >
+                    {L('+ Add Recommended Kit', '+ Ku dar Dambiisha')}
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -313,7 +333,18 @@ export default function Shop({
 
         {filtered.length === 0 ? (
           <div className="glass-box" style={{ textAlign: 'center', padding: 50 }}>
-            <h3>{L('No matching products found.', 'Alaab u dhiganta lama helin.')}</h3>
+            <h3 style={{ marginBottom: 14 }}>{L('No matching products found.', 'Alaab u dhiganta lama helin.')}</h3>
+            <button
+              className="btn"
+              onClick={() => {
+                setQuery('');
+                setCategory(initialCategory);
+                setMaxPrice(1300);
+                setOnlyWished(false);
+              }}
+            >
+              {L('Reset Filters', 'Dib u deji Shaandhaynta')}
+            </button>
           </div>
         ) : (
           <div className="prod-grid">

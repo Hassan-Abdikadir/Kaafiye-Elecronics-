@@ -45,6 +45,7 @@ export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear
     try {
       await submitOrder({
         ...customer,
+        promo_code: discountApplied ? 'KAAFIYE10' : '',
         items: items.map(({ product, qty }) => ({
           product_id: product.id,
           quantity: qty,
@@ -137,7 +138,17 @@ export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear
 
             <div className="two-col" style={{ marginBottom: 36 }}>
               <div className="glass-box" style={{ display: 'grid', gap: 14 }}>
-                <h3>{L('Items in Cart', 'Alaabta Dambiisha')}</h3>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h3>{L('Items in Cart', 'Alaabta Dambiisha')}</h3>
+                  <button
+                    type="button"
+                    className="chip"
+                    style={{ padding: '6px 12px', fontSize: 12 }}
+                    onClick={onClear}
+                  >
+                    {L('Clear Cart', 'Faaruqi')}
+                  </button>
+                </div>
                 {items.map(({ product, qty }) => (
                   <div
                     key={product.id}

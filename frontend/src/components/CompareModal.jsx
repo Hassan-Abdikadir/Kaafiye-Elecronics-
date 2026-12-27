@@ -1,4 +1,15 @@
+import { useEffect } from 'react';
+
 export default function CompareModal({ items = [], onClose, onAdd, lang }) {
+  useEffect(() => {
+    if (!items || items.length === 0) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [items, onClose]);
+
   if (!items || items.length === 0) return null;
   const L = (en, so) => (lang === 'en' ? en : so);
 

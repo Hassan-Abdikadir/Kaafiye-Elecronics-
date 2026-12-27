@@ -14,13 +14,23 @@ import { fetchProducts } from './services/api.js';
 
 const CATEGORY_PAGES = new Set(['mobiles', 'laptops', 'home-tv', 'solar']);
 
+function loadStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function App() {
   const [page, setPage] = useState('home');
-  const [lang, setLang] = useState('en');
-  const [theme, setTheme] = useState('light');
+  const [lang, setLang] = useState(() => loadStorage('kaafiye_lang', 'en'));
+  const [theme, setTheme] = useState(() => loadStorage('kaafiye_theme', 'light'));
   const [products, setProducts] = useState(SAMPLE_PRODUCTS);
-  const [cart, setCart] = useState({});
-  const [wishlist, setWishlist] = useState([]);
+  const [cart, setCart] = useState(() => loadStorage('kaafiye_cart', {}));
+  const [wishlist, setWishlist] = useState(() => loadStorage('kaafiye_wish', []));
+  const [onlyWishedNav, setOnlyWishedNav] = useState(false);
   const [compareIds, setCompareIds] = useState([]);
   const [showCompare, setShowCompare] = useState(false);
   const [quickProduct, setQuickProduct] = useState(null);
@@ -28,7 +38,20 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    localStorage.setItem('kaafiye_theme', JSON.stringify(theme));
   }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('kaafiye_lang', JSON.stringify(lang));
+  }, [lang]);
+
+  useEffect(() => {
+    localStorage.setItem('kaafiye_cart', JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    localStorage.setItem('kaafiye_wish', JSON.stringify(wishlist));
+  }, [wishlist]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -51,12 +74,18 @@ export default function App() {
     setTimeout(() => setToast(''), 2600);
   }
 
-  function addToCart(product) {
-    setCart((prev) => ({ ...prev, [product.id]: (prev[product.id] || 0) + 1 }));
+  function navigate(targetPage, options = {}) {
+    setOnlyWishedNav(Boolean(options.onlyWished));
+    setPage(targetPage);
+  }
+
+  function addToCart(product, qty = 1) {
+    const amount = Math.max(1, Number(qty) || 1);
+    setCart((prev) => ({ ...prev, [product.id]: (prev[product.id] || 0) + amount }));
     notify(
       lang === 'en'
-        ? `Added "${product.name}" to cart`
-        : `"${product.name}" waxaa lagu daray dambiisha`
+        ? `Added ${amount > 1 ? `${amount}× ` : ''}"${product.name}" to cart`
+        : `${amount > 1 ? `${amount}× ` : ''}"${product.name}" waxaa lagu daray dambiisha`
     );
   }
 
@@ -70,9 +99,15 @@ export default function App() {
   }
 
   function toggleWish(id) {
-    setWishlist((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setWishlist((prev) => {
+      const exists = prev.includes(id);
+      notify(
+        exists
+          ? (lang === 'en' ? 'Removed from Wishlist' : 'Waa laga saaray Wishlist')
+          : (lang === 'en' ? 'Saved to Wishlist ❤️' : 'Waa lagu daray Wishlist ❤️')
+      );
+      return exists ? prev.filter((item) => item !== id) : [...prev, id];
+    });
   }
 
   function toggleCompare(id) {
@@ -95,7 +130,7 @@ export default function App() {
 
       <Navbar
         page={page}
-        setPage={setPage}
+        setPage={(target, opts) => navigate(target, opts)}
         lang={lang}
         toggleLang={() => setLang((l) => (l === 'en' ? 'so' : 'en'))}
         theme={theme}
@@ -113,13 +148,14 @@ export default function App() {
             onQuickView={setQuickProduct}
             wishlist={wishlist}
             onToggleWish={toggleWish}
-            setPage={setPage}
+            setPage={(target) => navigate(target)}
           />
         )}
         {page === 'shop' && (
           <Shop
             lang={lang}
             products={products}
+            initialOnlyWished={onlyWishedNav}
             onAdd={addToCart}
             onQuickView={setQuickProduct}
             wishlist={wishlist}
@@ -141,7 +177,7 @@ export default function App() {
             onToggleCompare={toggleCompare}
           />
         )}
-        {page === 'about' && <About lang={lang} setPage={setPage} />}
+        {page === 'about' && <About lang={lang} setPage={(target) => navigate(target)} />}
         {page === 'contact' && <Contact lang={lang} onNotify={notify} />}
         {page === 'cart' && (
           <Cart
@@ -152,12 +188,12 @@ export default function App() {
             onUpdateQty={updateQty}
             onClear={() => setCart({})}
             onNotify={notify}
-            setPage={setPage}
+            setPage={(target) => navigate(target)}
           />
         )}
       </main>
 
-      <Footer lang={lang} setPage={setPage} onNotify={notify} />
+      <Footer lang={lang} setPage={(target) => navigate(target)} onNotify={notify} />
 
       <QuickViewModal
         product={quickProduct}

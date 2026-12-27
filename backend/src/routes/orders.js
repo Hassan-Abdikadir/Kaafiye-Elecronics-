@@ -5,7 +5,7 @@ const router = Router();
 
 router.post('/', async (req, res, next) => {
   try {
-    const { customer_name, customer_phone, customer_city, payment_method, items, notes } = req.body;
+    const { customer_name, customer_phone, customer_city, payment_method, promo_code, items, notes } = req.body;
 
     if (!customer_name || !customer_phone || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
@@ -13,10 +13,14 @@ router.post('/', async (req, res, next) => {
       });
     }
 
-    const total_amount = items.reduce(
+    const subtotal = items.reduce(
       (sum, item) => sum + Number(item.unit_price || 0) * Number(item.quantity || 1),
       0
     );
+    const discount = String(promo_code || '').trim().toUpperCase() === 'KAAFIYE10'
+      ? Math.round(subtotal * 0.1)
+      : 0;
+    const total_amount = Math.max(0, subtotal - discount);
 
     if (!isSupabaseConfigured) {
       return res.status(201).json({
