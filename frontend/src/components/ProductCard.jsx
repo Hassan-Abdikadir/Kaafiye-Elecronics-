@@ -6,6 +6,8 @@ export default function ProductCard({
   onQuickView,
   isWished,
   onToggleWish,
+  isCompared,
+  onToggleCompare,
   lang
 }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -69,9 +71,26 @@ export default function ProductCard({
             <span className="price-now">${product.price}</span>
             {product.old_price > 0 && <span className="price-old">${product.old_price}</span>}
           </div>
-          <button className="add-btn" onClick={() => onAdd(product)}>
-            {L('+ Add', '+ Ku dar')}
-          </button>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {onToggleCompare && (
+              <button
+                className="icon-pill"
+                style={{
+                  height: 42,
+                  borderRadius: 14,
+                  background: isCompared ? 'var(--g)' : 'var(--soft)',
+                  color: isCompared ? '#fff' : 'inherit'
+                }}
+                onClick={() => onToggleCompare(product.id)}
+                title={L('Compare', 'Isbarbardhig')}
+              >
+                ⚖️
+              </button>
+            )}
+            <button className="add-btn" onClick={() => onAdd(product)}>
+              {L('+ Add', '+ Ku dar')}
+            </button>
+          </div>
         </div>
       </article>
     </div>

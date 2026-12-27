@@ -9,15 +9,26 @@ export default function Shop({
   onAdd,
   onQuickView,
   wishlist,
-  onToggleWish
+  onToggleWish,
+  compareIds = [],
+  onToggleCompare
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState('featured');
+  const [maxPrice, setMaxPrice] = useState(1300);
   const [onlyWished, setOnlyWished] = useState(false);
-  const L = (en, so) => (lang === 'en' ? en : so);
 
+  // Interactive Solar Calculator state
+  const [bulbs, setBulbs] = useState(6);
+  const [fans, setFans] = useState(2);
+  const [hasFridge, setHasFridge] = useState(true);
+
+  const L = (en, so) => (lang === 'en' ? en : so);
   const activeCategory = initialCategory !== 'all' ? initialCategory : category;
+
+  const estimatedWatts = bulbs * 12 + fans * 45 + (hasFridge ? 180 : 0);
+  const recommendedSolar = estimatedWatts > 200 ? 'Home Solar Kit 3kW ($560)' : 'Solar Panel 200W ($95)';
 
   let filtered = products.filter((p) => {
     const matchesCat = activeCategory === 'all' || p.category_slug === activeCategory;
@@ -26,8 +37,9 @@ export default function Shop({
       p.name.toLowerCase().includes(query.toLowerCase()) ||
       p.specs.toLowerCase().includes(query.toLowerCase()) ||
       (p.brand || '').toLowerCase().includes(query.toLowerCase());
+    const matchesPrice = Number(p.price) <= maxPrice;
     const matchesWish = !onlyWished || wishlist.includes(p.id);
-    return matchesCat && matchesQ && matchesWish;
+    return matchesCat && matchesQ && matchesPrice && matchesWish;
   });
 
   if (sortBy === 'price-asc') filtered = [...filtered].sort((a, b) => a.price - b.price);
@@ -49,10 +61,10 @@ export default function Shop({
         L('4K Smart TVs & Solar Kits.', 'TV-yo 4K & Tamarta Solar.')
       ],
       desc: L(
-        'Explore our complete collection of authentic devices with 3D Quick View, verified specs, and official warranty.',
-        'Baadh dhammaan qalabka asal-ka ah ee leh damaanad rasmi ah, qiimo tartan leh, iyo keenis degdeg ah.'
+        'Explore our complete collection of authentic devices with 3D Quick View, side-by-side compare, and official warranty.',
+        'Baadh dhammaan qalabka asal-ka ah ee leh damaanad rasmi ah, isbarbardhig, iyo keenis degdeg ah.'
       ),
-      badges: [L('⚡ 13+ Top Devices', '⚡ 13+ Alaabood'), L('🛡️ Official Warranty', '🛡️ Damaanad Rasmi ah'), L('🚚 Same-Day Delivery', '🚚 Keenis Degdeg ah')],
+      badges: [L('⚡ 13+ Top Devices', '⚡ 13+ Alaabood'), L('⚖️ Compare Models', '⚖️ Isbarbardhig'), L('🚚 Same-Day Delivery', '🚚 Keenis Degdeg ah')],
       image: 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80',
       floatingTop: '🔥 Up to 25% OFF',
       floatingBottom: '🎁 Code: KAAFIYE10',
@@ -166,48 +178,138 @@ export default function Shop({
       />
 
       <section className="w sec">
-        <div className="filter-bar">
-          <input
-            type="search"
-            placeholder={L('Search phones, laptops, solar...', 'Raadi telefoono, laptops, solar...')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            style={{ flex: 1, minWidth: 220 }}
-          />
-          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ width: 210 }}>
-            <option value="featured">{L('Sort: Featured', 'Kala sooc: Caadi')}</option>
-            <option value="price-asc">{L('Price: Low to High', 'Qiimo: Kan ugu jaban')}</option>
-            <option value="price-desc">{L('Price: High to Low', 'Qiimo: Kan ugu qaalisan')}</option>
-            <option value="discount">{L('Biggest Savings', 'Dhimista ugu badan')}</option>
-          </select>
-          <button
-            className={`chip ${onlyWished ? 'on' : ''}`}
-            onClick={() => setOnlyWished((w) => !w)}
-          >
-            ❤️ {L('Wishlist', 'La jeclaaday')} ({wishlist.length})
-          </button>
-        </div>
+        {/* Interactive Solar Size Calculator on Solar Page */}
+        {activeCategory === 'solar' && (
+          <div className="solar-calc">
+            <div className="solar-grid">
+              <div>
+                <h2 style={{ marginBottom: 8 }}>
+                  ☀️ {L('Interactive Solar Size Calculator', 'Xisaabiyaha Tamarta Solar-ka')}
+                </h2>
+                <p style={{ color: 'var(--mut)', marginBottom: 18 }}>
+                  {L(
+                    'Select your home appliances to calculate daily load and get an instant Kaafiye Solar recommendation.',
+                    'Dooro qalabka gurigaaga si aan kuugu xisaabino awoodda Solar-ka ku habboon.'
+                  )}
+                </p>
 
-        {initialCategory === 'all' && (
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 26 }}>
-            {[
-              ['all', L('All', 'Dhammaan')],
-              ['mobiles', 'Mobiles'],
-              ['laptops', 'Laptops'],
-              ['home-tv', L('TV & Home', 'TV & Guri')],
-              ['solar', 'Solar'],
-              ['other', L('Accessories', 'Agab kale')]
-            ].map(([slug, label]) => (
-              <button
-                key={slug}
-                className={`chip ${category === slug ? 'on' : ''}`}
-                onClick={() => setCategory(slug)}
-              >
-                {label}
-              </button>
-            ))}
+                <div style={{ display: 'grid', gap: 14 }}>
+                  <div className="range-wrap">
+                    <strong style={{ minWidth: 130 }}>{L('LED Bulbs', 'Nalalka LED')}: {bulbs}</strong>
+                    <input type="range" min="1" max="20" value={bulbs} onChange={(e) => setBulbs(Number(e.target.value))} />
+                  </div>
+                  <div className="range-wrap">
+                    <strong style={{ minWidth: 130 }}>{L('Fans / TV', 'Marwaxad / TV')}: {fans}</strong>
+                    <input type="range" min="0" max="6" value={fans} onChange={(e) => setFans(Number(e.target.value))} />
+                  </div>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 700, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={hasFridge}
+                      onChange={(e) => setHasFridge(e.target.checked)}
+                      style={{ width: 20, height: 20 }}
+                    />
+                    {L('Include Inverter Fridge (180W)', 'Ku dar Talaagad Inverter ah (180W)')}
+                  </label>
+                </div>
+              </div>
+
+              <div className="solar-result-box">
+                <small style={{ opacity: 0.85, fontWeight: 800, textTransform: 'uppercase' }}>
+                  {L('Estimated Load', 'Awoodda Loo Baahan Yahay')}
+                </small>
+                <div style={{ fontSize: 42, fontWeight: 900, margin: '6px 0' }}>{estimatedWatts}W</div>
+                <div style={{ fontSize: 14, opacity: 0.92, marginBottom: 12 }}>
+                  {L('Recommended System:', 'Nidaamka Ku Habboon:')}
+                </div>
+                <strong style={{ fontSize: 18 }}>{recommendedSolar}</strong>
+              </div>
+            </div>
           </div>
         )}
+
+        {/* 3D Category Feature Highlights */}
+        <div className="cat-grid" style={{ marginBottom: 26 }}>
+          <div className="pillar-3d" style={{ padding: 18 }}>
+            <div style={{ fontSize: 24, marginBottom: 6 }}>🛡️</div>
+            <strong>{L('Official Warranty', 'Damaanad Rasmi ah')}</strong>
+            <p style={{ fontSize: 12.5, color: 'var(--mut)' }}>{L('1 to 5 years coverage', '1 ilaa 5 sano oo damaanad ah')}</p>
+          </div>
+          <div className="pillar-3d" style={{ padding: 18 }}>
+            <div style={{ fontSize: 24, marginBottom: 6 }}>⚖️</div>
+            <strong>{L('Side-by-Side Compare', 'Isbarbardhig Alaabta')}</strong>
+            <p style={{ fontSize: 12.5, color: 'var(--mut)' }}>{L('Click ⚖️ on any card', 'Guji ⚖️ kaar kasta')}</p>
+          </div>
+          <div className="pillar-3d" style={{ padding: 18 }}>
+            <div style={{ fontSize: 24, marginBottom: 6 }}>🚚</div>
+            <strong>{L('Free Delivery > $200', 'Keenis Bilaash > $200')}</strong>
+            <p style={{ fontSize: 12.5, color: 'var(--mut)' }}>{L('Same-day city courier', 'Keenis isla maalintaas')}</p>
+          </div>
+          <div className="pillar-3d" style={{ padding: 18 }}>
+            <div style={{ fontSize: 24, marginBottom: 6 }}>🎁</div>
+            <strong>{L('10% Off: KAAFIYE10', '10% Dhimis: KAAFIYE10')}</strong>
+            <p style={{ fontSize: 12.5, color: 'var(--mut)' }}>{L('Apply at checkout', 'Ku qor marka aad dalbanayso')}</p>
+          </div>
+        </div>
+
+        {/* Glassmorphic Filter Dock */}
+        <div className="glass-dock">
+          <div className="filter-bar" style={{ marginBottom: initialCategory === 'all' ? 16 : 0 }}>
+            <input
+              type="search"
+              placeholder={L('Search phones, laptops, solar...', 'Raadi telefoono, laptops, solar...')}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              style={{ flex: 1, minWidth: 220 }}
+            />
+            <div className="range-wrap">
+              <span style={{ fontSize: 13, fontWeight: 800, whiteSpace: 'nowrap' }}>
+                {L('Max', 'Ugu badnaan')}: ${maxPrice}
+              </span>
+              <input
+                type="range"
+                min="50"
+                max="1300"
+                step="10"
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+              />
+            </div>
+            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ width: 200 }}>
+              <option value="featured">{L('Sort: Featured', 'Kala sooc: Caadi')}</option>
+              <option value="price-asc">{L('Price: Low to High', 'Qiimo: Kan ugu jaban')}</option>
+              <option value="price-desc">{L('Price: High to Low', 'Qiimo: Kan ugu qaalisan')}</option>
+              <option value="discount">{L('Biggest Savings', 'Dhimista ugu badan')}</option>
+            </select>
+            <button
+              className={`chip ${onlyWished ? 'on' : ''}`}
+              onClick={() => setOnlyWished((w) => !w)}
+            >
+              ❤️ {L('Wishlist', 'La jeclaaday')} ({wishlist.length})
+            </button>
+          </div>
+
+          {initialCategory === 'all' && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {[
+                ['all', L('All', 'Dhammaan')],
+                ['mobiles', 'Mobiles'],
+                ['laptops', 'Laptops'],
+                ['home-tv', L('TV & Home', 'TV & Guri')],
+                ['solar', 'Solar'],
+                ['other', L('Accessories', 'Agab kale')]
+              ].map(([slug, label]) => (
+                <button
+                  key={slug}
+                  className={`chip ${category === slug ? 'on' : ''}`}
+                  onClick={() => setCategory(slug)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {filtered.length === 0 ? (
           <div className="glass-box" style={{ textAlign: 'center', padding: 50 }}>
@@ -223,6 +325,8 @@ export default function Shop({
                 onQuickView={onQuickView}
                 isWished={wishlist.includes(p.id)}
                 onToggleWish={onToggleWish}
+                isCompared={compareIds.includes(p.id)}
+                onToggleCompare={onToggleCompare}
                 lang={lang}
               />
             ))}

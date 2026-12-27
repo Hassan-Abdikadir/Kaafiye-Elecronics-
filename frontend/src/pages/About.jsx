@@ -38,6 +38,19 @@ export default function About({ lang, setPage }) {
     }
   ];
 
+  const steps = [
+    { num: '01', title: L('Global Direct Sourcing', 'Soo Dejin Toos ah'), desc: L('Factory-sealed electronics direct from certified manufacturers.', 'Qalab si toos ah uga yimaada warshadaha rasmiga ah.') },
+    { num: '02', title: L('50-Point Quality Check', 'Hubinta Tayada'), desc: L('Every solar kit & laptop is tested by our engineers before dispatch.', 'Qalab kasta waa la tijaabiyaa ka hor intaan la dirin.') },
+    { num: '03', title: L('Same-Day Dispatch', 'Diris Isla Maalintaas'), desc: L('Express delivery across Mogadishu, Hargeisa, Bosaso & Garowe.', 'Keenis degdeg ah magaalooyinka waaweyn.') },
+    { num: '04', title: L('Long-Term Warranty', 'Damaanad Joogto ah'), desc: L('1 to 10-year warranty support with genuine replacement parts.', 'Damaanad 1 ilaa 10 sano ah iyo adeeg dayactir.') }
+  ];
+
+  const reviews = [
+    { name: 'Abdirahman M.', city: 'Mogadishu', text: L('Bought the 3kW Home Solar Kit — zero blackouts since day one!', 'Waxaan iibsaday Solar Kit 3kW — koronto la’aan dambe ma jirto!') },
+    { name: 'Hodan A.', city: 'Hargeisa', text: L('My Business Laptop 14" arrived the same afternoon. Super fast and genuine.', 'Laptop-kayga isla galabta ayuu i soo gaaray. Tayadiisu waa heer sare.') },
+    { name: 'Faysal K.', city: 'Bosaso', text: L('Best prices compared to the market and EVC/ZAAD checkout is effortless.', 'Qiimo ka jaban suuqa iyo adeeg hufan oo degdeg ah.') }
+  ];
+
   return (
     <div className="page-enter">
       <PageHero3D
@@ -63,38 +76,64 @@ export default function About({ lang, setPage }) {
       />
 
       <section className="w sec">
-        <div className="two-col" style={{ marginBottom: 40, alignItems: 'center' }}>
-          <div className="glass-box">
+        <div className="two-col" style={{ marginBottom: 50, alignItems: 'center' }}>
+          <div className="pillar-3d" style={{ textAlign: 'center' }}>
             <img
               src="/kaafiye-logo.jpg"
               alt="Kaafiye Electronics"
-              style={{ width: 180, margin: '0 auto 18px', borderRadius: 20 }}
+              style={{ width: 170, margin: '0 auto 18px', borderRadius: 20 }}
             />
-            <h2 style={{ textAlign: 'center', marginBottom: 10 }}>
+            <h2 style={{ marginBottom: 10 }}>
               {L('Why Customers Choose Kaafiye', 'Sababta Macaamiishu Noo Doortaan')}
             </h2>
-            <p style={{ color: 'var(--mut)', textAlign: 'center', marginBottom: 20 }}>
+            <p style={{ color: 'var(--mut)', marginBottom: 20 }}>
               {L(
                 'We combine global electronics brands with local support, fair pricing, and instant mobile money checkout.',
                 'Waxaan isku darnaa tayada caalamiga ah, qiimo tartan leh, iyo adeeg degdeg ah.'
               )}
             </p>
-            <div style={{ textAlign: 'center' }}>
-              <button className="btn" onClick={() => setPage('shop')}>
-                {L('Browse Products', 'Eeg Alaabta')}
-              </button>
-            </div>
+            <button className="btn" onClick={() => setPage('shop')}>
+              {L('Browse Products →', 'Eeg Alaabta →')}
+            </button>
           </div>
 
           <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             {pillars.map((item, i) => (
-              <div key={i} className="glass-box" style={{ padding: 20 }}>
-                <div style={{ fontSize: 30, marginBottom: 10 }}>{item.icon}</div>
+              <div key={i} className="pillar-3d" style={{ padding: 20 }}>
+                <div className="pillar-icon">{item.icon}</div>
                 <h3 style={{ fontSize: 16, marginBottom: 6 }}>{item.title}</h3>
                 <p style={{ fontSize: 13.5, color: 'var(--mut)' }}>{item.desc}</p>
               </div>
             ))}
           </div>
+        </div>
+
+        {/* 4-Step Quality Process */}
+        <h2 style={{ marginBottom: 20 }}>
+          {L('How Kaafiye', 'Sida Kaafiye u')} <span className="gt">{L('Delivers Excellence', 'Bixiso Tayada')}</span>
+        </h2>
+        <div className="timeline-grid" style={{ marginBottom: 50 }}>
+          {steps.map((s) => (
+            <div key={s.num} className="step-card">
+              <span className="step-num">{s.num}</span>
+              <h3 style={{ fontSize: 16, marginBottom: 6 }}>{s.title}</h3>
+              <p style={{ fontSize: 13.5, color: 'var(--mut)' }}>{s.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Customer Testimonials */}
+        <h2 style={{ marginBottom: 20 }}>
+          {L('Verified Customer', 'Faallooyinka')} <span className="gt">{L('Reviews', 'Macaamiisha')}</span>
+        </h2>
+        <div className="timeline-grid">
+          {reviews.map((r, i) => (
+            <div key={i} className="pillar-3d">
+              <div style={{ color: '#ffb800', marginBottom: 8 }}>★★★★★</div>
+              <p style={{ fontSize: 14, marginBottom: 14 }}>"{r.text}"</p>
+              <strong>{r.name}</strong> · <small style={{ color: 'var(--mut)' }}>{r.city}</small>
+            </div>
+          ))}
         </div>
       </section>
     </div>

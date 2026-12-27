@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { submitOrder } from '../services/api.js';
 import PageHero3D from '../components/PageHero3D.jsx';
 
-export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNotify, setPage }) {
+const PAYMENT_METHODS = ['EVC Plus', 'ZAAD', 'SAHAL', 'Visa / MC', 'Cash on Delivery'];
+
+export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear, onNotify, setPage }) {
   const [customer, setCustomer] = useState({
     customer_name: '',
     customer_phone: '',
@@ -11,7 +13,7 @@ export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNot
   });
   const [promo, setPromo] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
-  const [ordered, setOrdered] = useState(false);
+  const [orderId, setOrderId] = useState('');
   const L = (en, so) => (lang === 'en' ? en : so);
 
   const items = Object.entries(cart)
@@ -24,6 +26,9 @@ export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNot
   const subtotal = items.reduce((sum, { product, qty }) => sum + product.price * qty, 0);
   const discount = discountApplied ? Math.round(subtotal * 0.1) : 0;
   const total = subtotal - discount;
+  const freeShippingProgress = Math.min(100, Math.round((subtotal / 200) * 100));
+
+  const upsellProducts = products.filter((p) => p.category_slug === 'other' && !cart[p.id]).slice(0, 3);
 
   function applyPromo() {
     if (promo.trim().toUpperCase() === 'KAAFIYE10') {
@@ -49,7 +54,7 @@ export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNot
     } catch {
       // Demo fallback when backend is offline
     }
-    setOrdered(true);
+    setOrderId(`KF-${Math.floor(100000 + Math.random() * 900000)}`);
     onClear();
     onNotify(L('Order Confirmed! Thank you for shopping with Kaafiye.', 'Dalabkaaga waa la xaqiijiyay! Mahadsanid.'));
   }
@@ -63,7 +68,7 @@ export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNot
         typewriterPhrases={[
           L('Pay with EVC Plus, ZAAD & SAHAL.', 'Ku bixi EVC Plus, ZAAD & SAHAL.'),
           L('Use KAAFIYE10 for 10% OFF.', 'Isticmaal KAAFIYE10 (10% OFF).'),
-          L('Same-Day Courier Delivery.', 'Keenis Degdeg ah Isla Maalintaas.')
+          L('Free Express Delivery Over $200.', 'Keenis Bilaash ah Wixii Ka Badan $200.')
         ]}
         description={L(
           'Review your items, apply your VIP promo code, and complete your order in seconds.',
@@ -79,15 +84,31 @@ export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNot
       />
 
       <section className="w sec">
-        {ordered ? (
-          <div className="glass-box" style={{ textAlign: 'center', padding: 48 }}>
-            <div style={{ fontSize: 52, marginBottom: 12 }}>✅</div>
-            <h2 style={{ marginBottom: 10 }}>{L('Order Confirmed!', 'Dalabka Waa La Gudbiyay!')}</h2>
-            <p style={{ color: 'var(--mut)', marginBottom: 22 }}>
-              {L('Our team will contact you shortly for delivery.', 'Kooxdayadu waxay kula soo xiriiri doontaa dhowaan.')}
+        {/* 3-Step Visual Stepper */}
+        <div className="stepper">
+          <div className={`step-pill ${!orderId ? 'active' : ''}`}>
+            <span>01</span> {L('Cart Review', 'Hubinta Dambiisha')}
+          </div>
+          <div className={`step-pill ${items.length > 0 && !orderId ? 'active' : ''}`}>
+            <span>02</span> {L('Delivery & Payment', 'Keenista & Lacagta')}
+          </div>
+          <div className={`step-pill ${orderId ? 'active' : ''}`}>
+            <span>03</span> {L('Order Confirmed', 'Dalabka La Xaqiijiyay')}
+          </div>
+        </div>
+
+        {orderId ? (
+          <div className="pillar-3d" style={{ textAlign: 'center', padding: 48, maxWidth: 620, margin: '0 auto' }}>
+            <div style={{ fontSize: 54, marginBottom: 12 }}>✅</div>
+            <h2 style={{ marginBottom: 8 }}>{L('Order Confirmed!', 'Dalabka Waa La Gudbiyay!')}</h2>
+            <p style={{ color: 'var(--r)', fontWeight: 900, fontSize: 18, marginBottom: 10 }}>
+              {L('Order ID', 'Lambarka Dalabka')}: #{orderId}
+            </p>
+            <p style={{ color: 'var(--mut)', marginBottom: 24 }}>
+              {L('Our courier team will call you shortly to confirm delivery.', 'Kooxdayada keenista ayaa dhowaan kula soo xiriiri doonta.')}
             </p>
             <button className="btn" onClick={() => setPage('shop')}>
-              {L('Continue Shopping', 'Sii wad Dukaameysiga')}
+              {L('Continue Shopping →', 'Sii wad Dukaameysiga →')}
             </button>
           </div>
         ) : items.length === 0 ? (
@@ -98,105 +119,151 @@ export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNot
             </button>
           </div>
         ) : (
-          <div className="two-col">
-            <div className="glass-box" style={{ display: 'grid', gap: 14 }}>
-              <h3>{L('Items in Cart', 'Alaabta Dambiisha')}</h3>
-              {items.map(({ product, qty }) => (
-                <div
-                  key={product.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 14,
-                    paddingBottom: 14,
-                    borderBottom: '1px solid var(--line)'
-                  }}
-                >
-                  <img
-                    src={product.image_url}
-                    alt={product.name}
-                    style={{ width: 68, height: 68, borderRadius: 14, objectFit: 'cover' }}
-                  />
-                  <div style={{ flex: 1 }}>
-                    <strong>{product.name}</strong>
-                    <div style={{ fontSize: 13, color: 'var(--mut)' }}>${product.price} × {qty}</div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <button className="icon-pill" onClick={() => onUpdateQty(product.id, qty - 1)}>-</button>
-                    <b>{qty}</b>
-                    <button className="icon-pill" onClick={() => onUpdateQty(product.id, qty + 1)}>+</button>
-                  </div>
-                </div>
-              ))}
-
-              <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-                <input
-                  placeholder={L('Promo code (try KAAFIYE10)', 'Koodhka dhimista (KAAFIYE10)')}
-                  value={promo}
-                  onChange={(e) => setPromo(e.target.value)}
-                />
-                <button type="button" className="btn dark" onClick={applyPromo}>
-                  {L('Apply', 'Adeegso')}
-                </button>
+          <>
+            {/* Free Shipping Progress Bar */}
+            <div className="glass-dock">
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 14 }}>
+                <span>
+                  🚚 {subtotal >= 200
+                    ? L('Unlocked: FREE Same-Day Express Delivery!', 'Waad heshay: Keenis Bilaash ah!')
+                    : L(`Add $${200 - subtotal} more for FREE Express Delivery`, `Ku dar $${200 - subtotal} si aad u hesho Keenis Bilaash ah`)}
+                </span>
+                <span>{freeShippingProgress}%</span>
+              </div>
+              <div className="shipping-bar-bg">
+                <div className="shipping-bar-fill" style={{ width: `${freeShippingProgress}%` }} />
               </div>
             </div>
 
-            <form className="glass-box" onSubmit={handleCheckout} style={{ display: 'grid', gap: 12 }}>
-              <h3>{L('Delivery & Payment', 'Keenista & Lacag-bixinta')}</h3>
-              <input
-                required
-                placeholder={L('Full name', 'Magacaaga oo buuxa')}
-                value={customer.customer_name}
-                onChange={(e) => setCustomer({ ...customer, customer_name: e.target.value })}
-              />
-              <input
-                required
-                placeholder={L('Phone number', 'Lambarka telefoonka')}
-                value={customer.customer_phone}
-                onChange={(e) => setCustomer({ ...customer, customer_phone: e.target.value })}
-              />
-              <select
-                value={customer.customer_city}
-                onChange={(e) => setCustomer({ ...customer, customer_city: e.target.value })}
-              >
-                <option value="Mogadishu">Mogadishu</option>
-                <option value="Hargeisa">Hargeisa</option>
-                <option value="Bosaso">Bosaso</option>
-                <option value="Garowe">Garowe</option>
-              </select>
-              <select
-                value={customer.payment_method}
-                onChange={(e) => setCustomer({ ...customer, payment_method: e.target.value })}
-              >
-                <option value="EVC Plus">EVC Plus</option>
-                <option value="ZAAD">ZAAD</option>
-                <option value="SAHAL">SAHAL</option>
-                <option value="Card">Visa / Mastercard</option>
-                <option value="Cash on Delivery">{L('Cash on Delivery', 'Lacagta Markaad Hesho')}</option>
-              </select>
-
-              <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, display: 'grid', gap: 6 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>{L('Subtotal', 'Wadar hore')}</span>
-                  <b>${subtotal}</b>
-                </div>
-                {discount > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--r)' }}>
-                    <span>{L('Promo (KAAFIYE10)', 'Dhimis (10%)')}</span>
-                    <b>-${discount}</b>
+            <div className="two-col" style={{ marginBottom: 36 }}>
+              <div className="glass-box" style={{ display: 'grid', gap: 14 }}>
+                <h3>{L('Items in Cart', 'Alaabta Dambiisha')}</h3>
+                {items.map(({ product, qty }) => (
+                  <div
+                    key={product.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 14,
+                      paddingBottom: 14,
+                      borderBottom: '1px solid var(--line)'
+                    }}
+                  >
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      style={{ width: 68, height: 68, borderRadius: 14, objectFit: 'cover' }}
+                    />
+                    <div style={{ flex: 1 }}>
+                      <strong>{product.name}</strong>
+                      <div style={{ fontSize: 13, color: 'var(--mut)' }}>${product.price} × {qty}</div>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <button className="icon-pill" onClick={() => onUpdateQty(product.id, qty - 1)}>-</button>
+                      <b>{qty}</b>
+                      <button className="icon-pill" onClick={() => onUpdateQty(product.id, qty + 1)}>+</button>
+                    </div>
                   </div>
-                )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 20 }}>
-                  <b>{L('Total', 'Wadarta Guud')}</b>
-                  <b className="price-now">${total}</b>
+                ))}
+
+                <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
+                  <input
+                    placeholder={L('Promo code (try KAAFIYE10)', 'Koodhka dhimista (KAAFIYE10)')}
+                    value={promo}
+                    onChange={(e) => setPromo(e.target.value)}
+                  />
+                  <button type="button" className="btn dark" onClick={applyPromo}>
+                    {L('Apply', 'Adeegso')}
+                  </button>
                 </div>
               </div>
 
-              <button className="btn" type="submit">
-                {L('Confirm Order →', 'Xaqiiji Dalabka →')}
-              </button>
-            </form>
-          </div>
+              <form className="glass-box" onSubmit={handleCheckout} style={{ display: 'grid', gap: 14 }}>
+                <h3>{L('Delivery & Payment', 'Keenista & Lacag-bixinta')}</h3>
+                <input
+                  required
+                  placeholder={L('Full name', 'Magacaaga oo buuxa')}
+                  value={customer.customer_name}
+                  onChange={(e) => setCustomer({ ...customer, customer_name: e.target.value })}
+                />
+                <input
+                  required
+                  placeholder={L('Phone number', 'Lambarka telefoonka')}
+                  value={customer.customer_phone}
+                  onChange={(e) => setCustomer({ ...customer, customer_phone: e.target.value })}
+                />
+                <select
+                  value={customer.customer_city}
+                  onChange={(e) => setCustomer({ ...customer, customer_city: e.target.value })}
+                >
+                  <option value="Mogadishu">Mogadishu</option>
+                  <option value="Hargeisa">Hargeisa</option>
+                  <option value="Bosaso">Bosaso</option>
+                  <option value="Garowe">Garowe</option>
+                </select>
+
+                <div>
+                  <small style={{ fontWeight: 800, display: 'block', marginBottom: 8 }}>
+                    {L('Select Payment Method', 'Dooro Habka Lacag-bixinta')}
+                  </small>
+                  <div className="pay-method-grid">
+                    {PAYMENT_METHODS.map((pm) => (
+                      <button
+                        type="button"
+                        key={pm}
+                        className={`pay-method-card ${customer.payment_method === pm ? 'on' : ''}`}
+                        onClick={() => setCustomer({ ...customer, payment_method: pm })}
+                      >
+                        {pm}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ borderTop: '1px solid var(--line)', paddingTop: 12, display: 'grid', gap: 6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>{L('Subtotal', 'Wadar hore')}</span>
+                    <b>${subtotal}</b>
+                  </div>
+                  {discount > 0 && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--r)' }}>
+                      <span>{L('Promo (KAAFIYE10)', 'Dhimis (10%)')}</span>
+                      <b>-${discount}</b>
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 20 }}>
+                    <b>{L('Total', 'Wadarta Guud')}</b>
+                    <b className="price-now">${total}</b>
+                  </div>
+                </div>
+
+                <button className="btn" type="submit">
+                  {L('Confirm Order →', 'Xaqiiji Dalabka →')}
+                </button>
+              </form>
+            </div>
+
+            {/* Frequently Bought Together Upsell */}
+            {upsellProducts.length > 0 && (
+              <div>
+                <h3 style={{ marginBottom: 14 }}>
+                  ⚡ {L('Frequently Bought Together', 'Alaabta Inta Badan La Raaciyo')}
+                </h3>
+                <div className="timeline-grid">
+                  {upsellProducts.map((p) => (
+                    <div key={p.id} className="pillar-3d" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 16 }}>
+                      <img src={p.image_url} alt={p.name} style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover' }} />
+                      <div style={{ flex: 1 }}>
+                        <strong style={{ fontSize: 14 }}>{p.name}</strong>
+                        <div className="price-now" style={{ fontSize: 16 }}>${p.price}</div>
+                      </div>
+                      <button className="add-btn" onClick={() => onAdd(p)}>+</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
