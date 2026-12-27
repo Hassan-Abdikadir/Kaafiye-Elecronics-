@@ -49,8 +49,10 @@ export default function Footer({ lang, setPage, onNotify }) {
           <h4>{L('Company', 'Shirkadda')}</h4>
           <button className="footer-link" onClick={() => setPage('home')}>{L('Home', 'Hoyga')}</button>
           <button className="footer-link" onClick={() => setPage('shop')}>{L('Shop All', 'Dukaanka')}</button>
+          <button className="footer-link" onClick={() => setPage('track')}>{L('Track Order', 'La Soco Dalabka')}</button>
           <button className="footer-link" onClick={() => setPage('about')}>{L('About Us', 'Nagu saabsan')}</button>
           <button className="footer-link" onClick={() => setPage('contact')}>{L('Contact Us', 'Nala soo xiriir')}</button>
+          <button className="footer-link" onClick={() => setPage('admin')}>🔐 {L('Admin Dashboard', 'Maamulka')}</button>
         </div>
 
         <div>

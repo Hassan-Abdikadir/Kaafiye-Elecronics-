@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { submitOrder } from '../services/api.js';
+import { buildWhatsAppOrderUrl, submitOrder } from '../services/api.js';
 import PageHero3D from '../components/PageHero3D.jsx';
 
 const PAYMENT_METHODS = ['EVC Plus', 'ZAAD', 'SAHAL', 'Visa / MC', 'Cash on Delivery'];
 
-export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear, onNotify, setPage }) {
+export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear, onOrderCreated, onNotify, setPage }) {
   const [customer, setCustomer] = useState({
     customer_name: '',
     customer_phone: '',
@@ -42,20 +42,30 @@ export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear
   async function handleCheckout(e) {
     e.preventDefault();
     if (items.length === 0) return;
+    const generatedCode = `KF-${Math.floor(100000 + Math.random() * 900000)}`;
+    const newOrder = {
+      id: generatedCode,
+      order_code: generatedCode,
+      ...customer,
+      promo_code: discountApplied ? 'KAAFIYE10' : '',
+      total_amount: total,
+      status: 'pending',
+      created_at: new Date().toISOString(),
+      items: items.map(({ product, qty }) => ({
+        product_id: product.id,
+        name: product.name,
+        quantity: qty,
+        unit_price: product.price
+      }))
+    };
+
     try {
-      await submitOrder({
-        ...customer,
-        promo_code: discountApplied ? 'KAAFIYE10' : '',
-        items: items.map(({ product, qty }) => ({
-          product_id: product.id,
-          quantity: qty,
-          unit_price: product.price
-        }))
-      });
+      await submitOrder(newOrder);
     } catch {
       // Demo fallback when backend is offline
     }
-    setOrderId(`KF-${Math.floor(100000 + Math.random() * 900000)}`);
+    if (onOrderCreated) onOrderCreated(newOrder);
+    setOrderId(generatedCode);
     onClear();
     onNotify(L('Order Confirmed! Thank you for shopping with Kaafiye.', 'Dalabkaaga waa la xaqiijiyay! Mahadsanid.'));
   }
@@ -108,9 +118,14 @@ export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear
             <p style={{ color: 'var(--mut)', marginBottom: 24 }}>
               {L('Our courier team will call you shortly to confirm delivery.', 'Kooxdayada keenista ayaa dhowaan kula soo xiriiri doonta.')}
             </p>
-            <button className="btn" onClick={() => setPage('shop')}>
-              {L('Continue Shopping →', 'Sii wad Dukaameysiga →')}
-            </button>
+            <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button className="btn" onClick={() => setPage('track')}>
+                📦 {L('Track This Order', 'La Soco Dalabka')}
+              </button>
+              <button className="btn dark" onClick={() => setPage('shop')}>
+                {L('Continue Shopping →', 'Sii wad Dukaameysiga →')}
+              </button>
+            </div>
           </div>
         ) : items.length === 0 ? (
           <div className="glass-box" style={{ textAlign: 'center', padding: 48 }}>
@@ -251,6 +266,19 @@ export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear
                 <button className="btn" type="submit">
                   {L('Confirm Order →', 'Xaqiiji Dalabka →')}
                 </button>
+                <a
+                  className="btn whatsapp-btn"
+                  href={buildWhatsAppOrderUrl({
+                    items,
+                    total,
+                    customer,
+                    promoApplied: discountApplied
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  💬 {L('Order Directly via WhatsApp', 'Si Toos ah WhatsApp Ugu Dalbo')}
+                </a>
               </form>
             </div>
 

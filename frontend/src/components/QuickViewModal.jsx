@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { buildWhatsAppOrderUrl } from '../services/api.js';
 
 export default function QuickViewModal({ product, onClose, onAdd, lang }) {
   const [qty, setQty] = useState(1);
@@ -76,7 +77,7 @@ export default function QuickViewModal({ product, onClose, onAdd, lang }) {
               <button className="icon-pill" onClick={() => setQty((q) => q + 1)}>+</button>
             </div>
 
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button
                 className="btn"
                 onClick={() => {
@@ -86,9 +87,17 @@ export default function QuickViewModal({ product, onClose, onAdd, lang }) {
               >
                 {L('Add to Cart', 'Ku dar Dambiisha')}
               </button>
-              <button className="btn dark" onClick={onClose}>
-                {L('Close', 'Xir')}
-              </button>
+              <a
+                className="btn whatsapp-btn"
+                href={buildWhatsAppOrderUrl({
+                  items: [{ product, qty }],
+                  total: product.price * qty
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                💬 {L('Order on WhatsApp', 'WhatsApp Ku Dalbo')}
+              </a>
             </div>
           </div>
         </div>

@@ -4,12 +4,14 @@ import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import Home from './pages/Home.jsx';
 import { SAMPLE_PRODUCTS } from './data/products.js';
-import { fetchProducts } from './services/api.js';
+import { fetchOrders, fetchProducts } from './services/api.js';
 
 const Shop = lazy(() => import('./pages/Shop.jsx'));
 const About = lazy(() => import('./pages/About.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
 const Cart = lazy(() => import('./pages/Cart.jsx'));
+const TrackOrder = lazy(() => import('./pages/TrackOrder.jsx'));
+const Admin = lazy(() => import('./pages/Admin.jsx'));
 const QuickViewModal = lazy(() => import('./components/QuickViewModal.jsx'));
 const CompareModal = lazy(() => import('./components/CompareModal.jsx'));
 
@@ -29,6 +31,7 @@ export default function App() {
   const [lang, setLang] = useState(() => loadStorage('kaafiye_lang', 'en'));
   const [theme, setTheme] = useState(() => loadStorage('kaafiye_theme', 'light'));
   const [products, setProducts] = useState(SAMPLE_PRODUCTS);
+  const [orders, setOrders] = useState(() => loadStorage('kaafiye_orders', []));
   const [cart, setCart] = useState(() => loadStorage('kaafiye_cart', {}));
   const [wishlist, setWishlist] = useState(() => loadStorage('kaafiye_wish', []));
   const [onlyWishedNav, setOnlyWishedNav] = useState(false);
@@ -55,6 +58,10 @@ export default function App() {
   }, [wishlist]);
 
   useEffect(() => {
+    localStorage.setItem('kaafiye_orders', JSON.stringify(orders));
+  }, [orders]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [page]);
 
@@ -68,6 +75,14 @@ export default function App() {
       .catch(() => {
         // Fallback to SAMPLE_PRODUCTS when backend is offline
       });
+
+    fetchOrders()
+      .then((res) => {
+        if (Array.isArray(res?.data) && res.data.length > 0) {
+          setOrders(res.data);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   function notify(msg) {
@@ -189,8 +204,20 @@ export default function App() {
               onAdd={addToCart}
               onUpdateQty={updateQty}
               onClear={() => setCart({})}
+              onOrderCreated={(newOrder) => setOrders((prev) => [newOrder, ...prev])}
               onNotify={notify}
               setPage={(target) => navigate(target)}
+            />
+          )}
+          {page === 'track' && <TrackOrder lang={lang} orders={orders} />}
+          {page === 'admin' && (
+            <Admin
+              lang={lang}
+              products={products}
+              setProducts={setProducts}
+              orders={orders}
+              setOrders={setOrders}
+              onNotify={notify}
             />
           )}
         </Suspense>

@@ -233,6 +233,7 @@ export const NAV_ITEMS = [
   { id: 'laptops', en: 'Laptops', so: 'Laptops' },
   { id: 'home-tv', en: 'TV & Home', so: 'TV & Guri' },
   { id: 'solar', en: 'Solar', so: 'Solar' },
+  { id: 'track', en: 'Track Order', so: 'Raadi Dalab' },
   { id: 'about', en: 'About', so: 'Nagu saabsan' },
   { id: 'contact', en: 'Contact', so: 'Xiriir' }
 ];
