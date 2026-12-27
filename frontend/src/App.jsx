@@ -17,7 +17,7 @@ const CATEGORY_PAGES = new Set(['mobiles', 'laptops', 'home-tv', 'solar']);
 export default function App() {
   const [page, setPage] = useState('home');
   const [lang, setLang] = useState('en');
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState('light');
   const [products, setProducts] = useState(SAMPLE_PRODUCTS);
   const [cart, setCart] = useState({});
   const [wishlist, setWishlist] = useState([]);
