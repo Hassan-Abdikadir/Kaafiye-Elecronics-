@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { submitOrder } from '../services/api.js';
+import PageHero3D from '../components/PageHero3D.jsx';
 
 export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNotify, setPage }) {
   const [customer, setCustomer] = useState({
@@ -55,11 +56,27 @@ export default function Cart({ lang, cart, products, onUpdateQty, onClear, onNot
 
   return (
     <div className="page-enter">
-      <div className="page-hero">
-        <div className="w">
-          <h1><span className="gt">{L('Shopping Cart & Checkout', 'Dambiisha & Dalabka')}</span></h1>
-        </div>
-      </div>
+      <PageHero3D
+        kicker={L('Express Secure Checkout', 'Lacag-bixin Ammaan ah')}
+        title={L('Shopping', 'Dambiisha')}
+        highlight={L('Cart & Checkout', '& Dalabka')}
+        typewriterPhrases={[
+          L('Pay with EVC Plus, ZAAD & SAHAL.', 'Ku bixi EVC Plus, ZAAD & SAHAL.'),
+          L('Use KAAFIYE10 for 10% OFF.', 'Isticmaal KAAFIYE10 (10% OFF).'),
+          L('Same-Day Courier Delivery.', 'Keenis Degdeg ah Isla Maalintaas.')
+        ]}
+        description={L(
+          'Review your items, apply your VIP promo code, and complete your order in seconds.',
+          'Hubi alaabtaada, geli koodhka dhimista, oo dhammaystir dalabkaaga ilbiriqsiyo gudahood.'
+        )}
+        badges={[L('🔒 Secure Order', '🔒 Dalab Ammaan ah'), L('🎁 Code: KAAFIYE10', '🎁 Koodh: KAAFIYE10'), L('🚚 Express Shipping', '🚚 Keenis Degdeg ah')]}
+        image="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"
+        floatingTop={`🛒 ${items.reduce((s, i) => s + i.qty, 0)} Items`}
+        floatingBottom={`💰 Total: $${total}`}
+        cardTitle={L('Express Checkout', 'Dalab Degdeg ah')}
+        cardSubtitle="EVC · ZAAD · SAHAL · CARD"
+        accentTag="10% OFF: KAAFIYE10"
+      />
 
       <section className="w sec">
         {ordered ? (

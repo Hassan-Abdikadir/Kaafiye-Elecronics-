@@ -853,18 +853,201 @@ img {
   line-height: 1.1;
 }
 
-/* Page Header */
-.page-hero {
-  background: radial-gradient(650px 320px at 85% 0%, rgba(225, 6, 0, 0.58), transparent 65%), #09090e;
-  color: #ffffff;
-  padding: 52px 0;
+/* Page Header 3D God-Level */
+.page-hero-3d-wrap {
+  max-width: 1260px;
+  margin: 18px auto 0;
+  padding: 0 20px;
 }
 
-.page-hero h1 {
+.page-hero-3d {
+  position: relative;
+  overflow: hidden;
+  border-radius: 34px;
+  padding: 46px 42px;
+  background:
+    radial-gradient(750px 420px at 88% 18%, rgba(225, 6, 0, 0.52), transparent 62%),
+    radial-gradient(520px 360px at 12% 90%, rgba(255, 90, 54, 0.24), transparent 62%),
+    #08080d;
+  color: #ffffff;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 32px;
+  align-items: center;
+  box-shadow: 0 28px 75px rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ph-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  pointer-events: none;
+}
+
+.ph-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(55px);
+  opacity: 0.45;
+  pointer-events: none;
+  animation: float3d 7s ease-in-out infinite;
+}
+
+.ph-orb-1 {
+  width: 240px;
+  height: 240px;
+  background: #e10600;
+  top: -70px;
+  right: 18%;
+}
+
+.ph-orb-2 {
+  width: 190px;
+  height: 190px;
+  background: #ff6b3d;
+  bottom: -70px;
+  left: 8%;
+  animation-delay: -3s;
+}
+
+.ph-content {
+  position: relative;
+  z-index: 2;
+}
+
+.ph-pulse-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff3b30;
+  box-shadow: 0 0 12px #ff3b30;
+  display: inline-block;
+}
+
+.page-hero-3d h1 {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(32px, 5vw, 54px);
+  font-size: clamp(32px, 4.6vw, 56px);
   font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -1.2px;
   margin-bottom: 10px;
+}
+
+.ph-desc {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 15.5px;
+  line-height: 1.6;
+  max-width: 540px;
+  margin-bottom: 20px;
+}
+
+.ph-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ph-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ph-stage {
+  position: relative;
+  z-index: 2;
+  perspective: 1100px;
+  display: grid;
+  place-items: center;
+  min-height: 270px;
+}
+
+.ph-card-3d {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(18px);
+  border-radius: 26px;
+  padding: 14px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  transition: transform 0.18s ease-out;
+  transform-style: preserve-3d;
+}
+
+.ph-card-img-wrap {
+  position: relative;
+  height: 195px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #12121a;
+}
+
+.ph-card-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ph-accent-tag {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: var(--g);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 5px 11px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(225, 6, 0, 0.45);
+}
+
+.ph-card-caption {
+  padding: 12px 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ph-card-caption small {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.ph-card-caption strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.ph-float-1 {
+  animation: float3d 5s ease-in-out infinite;
+}
+
+.ph-float-2 {
+  animation: float3d 6s ease-in-out infinite reverse;
+}
+
+@media (max-width: 900px) {
+  .page-hero-3d {
+    grid-template-columns: 1fr;
+    padding: 32px 22px;
+  }
+  .ph-stage {
+    min-height: 240px;
+  }
 }
 
 /* Controls & Forms */

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { submitContact } from '../services/api.js';
+import PageHero3D from '../components/PageHero3D.jsx';
 
 export default function Contact({ lang, onNotify }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
@@ -22,14 +23,27 @@ export default function Contact({ lang, onNotify }) {
 
   return (
     <div className="page-enter">
-      <div className="page-hero">
-        <div className="w">
-          <h1><span className="gt">{L('Contact Kaafiye', 'Nala Soo Xiriir')}</span></h1>
-          <p style={{ opacity: 0.82 }}>
-            {L('Need a quote for laptops, phones, or a custom solar setup? Reach out anytime.', 'Ma u baahan tahay qiimeyn ama talo? Nala soo xiriir wakhti kasta.')}
-          </p>
-        </div>
-      </div>
+      <PageHero3D
+        kicker={L('24/7 Customer Desk', 'Adeegga Macaamiisha 24/7')}
+        title={L('Contact', 'Nala Soo')}
+        highlight={L('Kaafiye Team', 'Xiriir')}
+        typewriterPhrases={[
+          L('Instant Quotes for Bulk Orders.', 'Qiimeyn Degdeg ah oo Jumlo ah.'),
+          L('Custom Home Solar Sizing.', 'Naqshadeynta Solar-ka Guriga.'),
+          L('Fast WhatsApp & Phone Support.', 'Taageero WhatsApp & Telefoon.')
+        ]}
+        description={L(
+          'Need a quote for laptops, phones, or a custom solar setup? Our specialists respond fast.',
+          'Ma u baahan tahay qiimeyn laptops, telefoono, ama nidaamka solar-ka? Nala soo xiriir wakhti kasta.'
+        )}
+        badges={[L('📞 +252 61 000 0000', '📞 +252 61 000 0000'), L('💬 WhatsApp Ready', '💬 WhatsApp Diyaar'), L('📍 4 Major Cities', '📍 4 Magaalo')]}
+        image="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80"
+        floatingTop="⚡ Fast Reply"
+        floatingBottom="💬 24/7 Support"
+        cardTitle="Kaafiye Support"
+        cardSubtitle="sales@kaafiyeelectronics.com"
+        accentTag={L('Online Now', 'Online Hadda')}
+      />
 
       <section className="w sec">
         <div className="two-col">

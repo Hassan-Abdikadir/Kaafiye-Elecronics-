@@ -1,3 +1,5 @@
+import PageHero3D from '../components/PageHero3D.jsx';
+
 export default function About({ lang, setPage }) {
   const L = (en, so) => (lang === 'en' ? en : so);
 
@@ -38,17 +40,27 @@ export default function About({ lang, setPage }) {
 
   return (
     <div className="page-enter">
-      <div className="page-hero">
-        <div className="w">
-          <h1><span className="gt">{L('About Kaafiye Electronics', 'Nagu Saabsan')}</span></h1>
-          <p style={{ opacity: 0.82, maxWidth: 650 }}>
-            {L(
-              'Built on trust, competitive pricing, and modern technology for homes and businesses.',
-              'Waxaan ku dhisanahay kalsooni, qiimo jaban, iyo tiknoolajiyad casri ah oo loogu talagalay guryaha iyo ganacsiga.'
-            )}
-          </p>
-        </div>
-      </div>
+      <PageHero3D
+        kicker={L('Our Story & Promise', 'Sheekada & Ballanka Kaafiye')}
+        title={L('About', 'Nagu')}
+        highlight={L('Kaafiye Electronics', 'Saabsan')}
+        typewriterPhrases={[
+          L('10,000+ Satisfied Customers.', '10,000+ Macaamiil Ku Qanacsan.'),
+          L('100% Authentic Global Tech.', '100% Tiknoolajiyad Asal ah.'),
+          L('Trusted Across East Africa.', 'Lagu Kalsoon Yahay Gobolka.')
+        ]}
+        description={L(
+          'Built on trust, competitive pricing, and modern technology for homes and businesses.',
+          'Waxaan ku dhisanahay kalsooni, qiimo jaban, iyo tiknoolajiyad casri ah oo loogu talagalay guryaha iyo ganacsiga.'
+        )}
+        badges={[L('🏆 #1 Tech & Solar', '🏆 #1 Tech & Solar'), L('🛡️ Official Warranty', '🛡️ Damaanad Rasmi ah'), L('🚚 24h Delivery', '🚚 Keenis 24 Saac')]}
+        image="/kaafiye-logo.jpg"
+        floatingTop="🏆 10K+ Clients"
+        floatingBottom="⚡ 100% Genuine"
+        cardTitle="Kaafiye Electronics"
+        cardSubtitle={L('Official Brand', 'Summadda Rasmiga ah')}
+        accentTag="Est. 2026"
+      />
 
       <section className="w sec">
         <div className="two-col" style={{ marginBottom: 40, alignItems: 'center' }}>

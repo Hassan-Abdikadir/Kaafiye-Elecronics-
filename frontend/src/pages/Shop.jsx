@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import ProductCard from '../components/ProductCard.jsx';
+import PageHero3D from '../components/PageHero3D.jsx';
 
 export default function Shop({
   lang,
@@ -37,27 +38,132 @@ export default function Shop({
     );
   }
 
-  const pageTitles = {
-    all: L('All Electronics', 'Dhammaan Electronics-ka'),
-    mobiles: L('Smartphones & 5G', 'Telefoonada Casriga ah'),
-    laptops: L('Laptops & Workstations', 'Laptops-ka'),
-    'home-tv': L('4K Smart TVs & Home', 'TV-yada & Qalabka Guriga'),
-    solar: L('Solar Energy Systems', 'Tamarta Cadceedda (Solar)')
+  const heroConfigs = {
+    all: {
+      kicker: L('Full Electronics Catalog', 'Dukaanka Guud ee Kaafiye'),
+      title: L('All', 'Dhammaan'),
+      highlight: L('Electronics', 'Electronics-ka'),
+      phrases: [
+        L('Flagship 5G Smartphones.', 'Telefoono 5G Casri ah.'),
+        L('High-Speed Laptops & Gaming.', 'Laptops Xawaare Sare leh.'),
+        L('4K Smart TVs & Solar Kits.', 'TV-yo 4K & Tamarta Solar.')
+      ],
+      desc: L(
+        'Explore our complete collection of authentic devices with 3D Quick View, verified specs, and official warranty.',
+        'Baadh dhammaan qalabka asal-ka ah ee leh damaanad rasmi ah, qiimo tartan leh, iyo keenis degdeg ah.'
+      ),
+      badges: [L('⚡ 13+ Top Devices', '⚡ 13+ Alaabood'), L('🛡️ Official Warranty', '🛡️ Damaanad Rasmi ah'), L('🚚 Same-Day Delivery', '🚚 Keenis Degdeg ah')],
+      image: 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80',
+      floatingTop: '🔥 Up to 25% OFF',
+      floatingBottom: '🎁 Code: KAAFIYE10',
+      cardTitle: 'Kaafiye Flagship Series',
+      cardSubtitle: L('Best Sellers 2026', 'Kuwa Ugu Iibka Badan'),
+      accentTag: L('In Stock Now', 'Diyaar Hadda')
+    },
+    mobiles: {
+      kicker: L('5G Mobile Division', 'Qaybta Telefoonada 5G'),
+      title: L('Smartphones &', 'Telefoonada'),
+      highlight: L('5G Flagships', 'Casriga ah'),
+      phrases: [
+        L('108MP Pro Camera Systems.', 'Kamarad 108MP Pro ah.'),
+        L('120Hz AMOLED Displays.', 'Shaashad 120Hz AMOLED.'),
+        L('5000mAh All-Day Battery.', 'Beteri 5000mAh oo Waara.')
+      ],
+      desc: L(
+        'Factory-unlocked 5G & 4G smartphones built for speed, photography, and long battery life.',
+        'Telefoono 5G iyo 4G ah oo furan, leh kamarado heer sare ah iyo beteri waara.'
+      ),
+      badges: [L('📱 Factory Unlocked', '📱 Furitaan Caalami ah'), L('🛡️ 2-Yr Warranty', '🛡️ Damaanad 2 Sano'), L('⚡ Fast Charging', '⚡ Dab Degdeg ah')],
+      image: 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&w=800&q=80',
+      floatingTop: '📸 108MP Pro Cam',
+      floatingBottom: '⚡ 5G Ultra Speed',
+      cardTitle: 'Smartphone Max Ultra',
+      cardSubtitle: '512GB · 12GB RAM',
+      accentTag: 'From $145'
+    },
+    laptops: {
+      kicker: L('Pro Computing & Gaming', 'Qaybta Laptops-ka'),
+      title: L('Laptops &', 'Laptops &'),
+      highlight: L('Workstations', 'Shaqo Xooggan'),
+      phrases: [
+        L('Intel Core i5 & i7 Power.', 'Awoodda Core i5 & i7.'),
+        L('NVMe SSD Ultra-Fast Boot.', 'NVMe SSD Xawaare Sare.'),
+        L('165Hz RTX Gaming Displays.', 'Shaashad 165Hz Gaming.')
+      ],
+      desc: L(
+        'Engineered for students, business executives, developers, and competitive gamers.',
+        'Loogu talagalay ardayda, ganacsatada, barnaamij-sameeyayaasha, iyo ciyaartoyda.'
+      ),
+      badges: [L('💻 Business & Gaming', '💻 Shaqo & Gaming'), L('⚡ NVMe SSD', '⚡ NVMe SSD'), L('🛡️ 2-Yr Hardware Care', '🛡️ Damaanad 2 Sano')],
+      image: 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=800&q=80',
+      floatingTop: '🚀 Up to 32GB RAM',
+      floatingBottom: '🎮 165Hz RTX Ready',
+      cardTitle: 'Laptop Gaming 16" RTX',
+      cardSubtitle: 'Core i7 · 1TB SSD',
+      accentTag: 'From $290'
+    },
+    'home-tv': {
+      kicker: L('Smart Home & Entertainment', 'Qalabka Guriga & TV-yada'),
+      title: L('4K Smart TVs &', 'TV-yo 4K &'),
+      highlight: L('Home Living', 'Qalabka Guriga'),
+      phrases: [
+        L('Cinema-Grade 4K HDR10+.', 'Tayada Shaneemada 4K HDR10+.'),
+        L('Low-Power Inverter Fridges.', 'Talaagado Koronto Yareeya.'),
+        L('Built-In WiFi & Streaming.', 'WiFi & YouTube/Netflix.')
+      ],
+      desc: L(
+        'Upgrade your living room and kitchen with energy-saving 4K TVs and solar-ready inverter fridges.',
+        'Qurxi gurigaaga TV-yo 4K ah iyo talaagado inverter ah oo koronto yar isticmaala.'
+      ),
+      badges: [L('📺 4K UHD HDR10+', '📺 4K UHD HDR10+'), L('❄️ Solar-Ready Fridges', '❄️ Talaagad Solar-Ready'), L('🛡️ 3-Yr Compressor', '🛡️ Damaanad 3 Sano')],
+      image: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?auto=format&fit=crop&w=800&q=80',
+      floatingTop: '🎬 55" 4K Cinema',
+      floatingBottom: '❄️ A++ Energy Saver',
+      cardTitle: 'Smart TV 55" 4K UHD',
+      cardSubtitle: 'WiFi · HDR10+ · HDMI x3',
+      accentTag: 'From $340'
+    },
+    solar: {
+      kicker: L('Clean 24/7 Energy', 'Tamarta Nadiifta ah ee 24/7'),
+      title: L('Solar Energy', 'Tamarta'),
+      highlight: L('Systems', 'Cadceedda (Solar)'),
+      phrases: [
+        L('Complete 3kW Home Solar Kits.', 'Nidaamka Guriga ee 3kW Solar.'),
+        L('IP68 Waterproof Mono Panels.', 'Solar Panels Biyo-celin ah.'),
+        L('Long-Life Lithium Storage.', 'Beteri Lithium oo Waara.')
+      ],
+      desc: L(
+        'Say goodbye to blackouts and high electricity bills with Kaafiye high-efficiency solar kits.',
+        'Ka bax koronto la’aanta iyo biilasha qaaliga ah adigoo isticmaalaya qalabka Solar-ka ee Kaafiye.'
+      ),
+      badges: [L('☀️ 25-Yr Panel Output', '☀️ 25 Sano Wax-soo-saar'), L('🔋 Lithium Ready', '🔋 Beteri Lithium'), L('🛡️ 5-Yr Kit Warranty', '🛡️ Damaanad 5 Sano')],
+      image: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=800&q=80',
+      floatingTop: '☀️ 200W–3kW Kits',
+      floatingBottom: '🔋 Zero Blackouts',
+      cardTitle: 'Home Solar Kit 3kW',
+      cardSubtitle: 'Panel + Battery + Inverter',
+      accentTag: 'From $95'
+    }
   };
+
+  const hero = heroConfigs[activeCategory] || heroConfigs.all;
 
   return (
     <div className="page-enter">
-      <div className="page-hero">
-        <div className="w">
-          <h1><span className="gt">{pageTitles[activeCategory] || pageTitles.all}</span></h1>
-          <p style={{ opacity: 0.8 }}>
-            {L(
-              'Click any product for 3D Quick View, specs, and warranty details.',
-              'Guji alaab kasta si aad u aragto faahfaahinta iyo damaanadda.'
-            )}
-          </p>
-        </div>
-      </div>
+      <PageHero3D
+        kicker={hero.kicker}
+        title={hero.title}
+        highlight={hero.highlight}
+        typewriterPhrases={hero.phrases}
+        description={hero.desc}
+        badges={hero.badges}
+        image={hero.image}
+        floatingTop={hero.floatingTop}
+        floatingBottom={hero.floatingBottom}
+        cardTitle={hero.cardTitle}
+        cardSubtitle={hero.cardSubtitle}
+        accentTag={hero.accentTag}
+      />
 
       <section className="w sec">
         <div className="filter-bar">
