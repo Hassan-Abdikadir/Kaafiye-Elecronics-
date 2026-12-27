@@ -8,8 +8,8 @@ export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear
   const [customer, setCustomer] = useState({
     customer_name: '',
     customer_phone: '',
-    customer_city: 'Mogadishu',
-    payment_method: 'EVC Plus'
+    customer_city: 'Hargeisa',
+    payment_method: 'ZAAD'
   });
   const [promo, setPromo] = useState('');
   const [discountApplied, setDiscountApplied] = useState(false);
@@ -222,10 +222,10 @@ export default function Cart({ lang, cart, products, onAdd, onUpdateQty, onClear
                   value={customer.customer_city}
                   onChange={(e) => setCustomer({ ...customer, customer_city: e.target.value })}
                 >
-                  <option value="Mogadishu">Mogadishu</option>
-                  <option value="Hargeisa">Hargeisa</option>
-                  <option value="Bosaso">Bosaso</option>
-                  <option value="Garowe">Garowe</option>
+                  <option value="Hargeisa">Hargeisa — Hadhwanaag Mall (HQ)</option>
+                  <option value="Burco">Burco</option>
+                  <option value="Berbera">Berbera</option>
+                  <option value="Borama">Borama</option>
                 </select>
 
                 <div>

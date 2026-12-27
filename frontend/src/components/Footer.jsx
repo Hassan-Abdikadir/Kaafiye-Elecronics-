@@ -84,7 +84,7 @@ export default function Footer({ lang, setPage, onNotify }) {
           fontSize: 13
         }}
       >
-        <span>© {new Date().getFullYear()} Kaafiye Electronics. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} Kaafiye Electronics · Hadhwanaag Mall, Hargeisa, Somaliland.</span>
         <span>
           📞 <a href={`tel:${BUSINESS_PHONE.replace(/\s+/g, '')}`}>{BUSINESS_PHONE}</a> ·{' '}
           <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" style={{ color: '#22c55e', fontWeight: 700 }}>

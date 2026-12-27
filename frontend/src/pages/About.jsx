@@ -41,14 +41,14 @@ export default function About({ lang, setPage }) {
   const steps = [
     { num: '01', title: L('Global Direct Sourcing', 'Soo Dejin Toos ah'), desc: L('Factory-sealed electronics direct from certified manufacturers.', 'Qalab si toos ah uga yimaada warshadaha rasmiga ah.') },
     { num: '02', title: L('50-Point Quality Check', 'Hubinta Tayada'), desc: L('Every solar kit & laptop is tested by our engineers before dispatch.', 'Qalab kasta waa la tijaabiyaa ka hor intaan la dirin.') },
-    { num: '03', title: L('Same-Day Dispatch', 'Diris Isla Maalintaas'), desc: L('Express delivery across Mogadishu, Hargeisa, Bosaso & Garowe.', 'Keenis degdeg ah magaalooyinka waaweyn.') },
+    { num: '03', title: L('Same-Day Dispatch', 'Diris Isla Maalintaas'), desc: L('Express delivery across Hargeisa, Somaliland & all regions.', 'Keenis degdeg ah gudaha Hargeisa iyo gobollada dhan.') },
     { num: '04', title: L('Long-Term Warranty', 'Damaanad Joogto ah'), desc: L('1 to 10-year warranty support with genuine replacement parts.', 'Damaanad 1 ilaa 10 sano ah iyo adeeg dayactir.') }
   ];
 
   const reviews = [
-    { name: 'Abdirahman M.', city: 'Mogadishu', text: L('Bought the 3kW Home Solar Kit — zero blackouts since day one!', 'Waxaan iibsaday Solar Kit 3kW — koronto la’aan dambe ma jirto!') },
-    { name: 'Hodan A.', city: 'Hargeisa', text: L('My Business Laptop 14" arrived the same afternoon. Super fast and genuine.', 'Laptop-kayga isla galabta ayuu i soo gaaray. Tayadiisu waa heer sare.') },
-    { name: 'Faysal K.', city: 'Bosaso', text: L('Best prices compared to the market and EVC/ZAAD checkout is effortless.', 'Qiimo ka jaban suuqa iyo adeeg hufan oo degdeg ah.') }
+    { name: 'Abdirahman M.', city: 'Hargeisa, Somaliland', text: L('Bought the 3kW Home Solar Kit — zero blackouts since day one!', 'Waxaan iibsaday Solar Kit 3kW — koronto la’aan dambe ma jirto!') },
+    { name: 'Hodan A.', city: 'Hargeisa, Somaliland', text: L('My Business Laptop 14" arrived the same afternoon. Super fast and genuine.', 'Laptop-kayga isla galabta ayuu i soo gaaray. Tayadiisu waa heer sare.') },
+    { name: 'Faysal K.', city: 'Burco, Somaliland', text: L('Best prices compared to the market and ZAAD/EVC checkout is effortless.', 'Qiimo ka jaban suuqa iyo adeeg hufan oo degdeg ah.') }
   ];
 
   return (

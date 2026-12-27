@@ -82,7 +82,7 @@ router.post('/', async (req, res, next) => {
         order_code: generatedCode,
         customer_name,
         customer_phone,
-        customer_city: customer_city || 'Mogadishu',
+        customer_city: customer_city || 'Hargeisa',
         payment_method: payment_method || 'EVC Plus',
         total_amount,
         status: 'pending',
